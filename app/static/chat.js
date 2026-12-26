@@ -26,7 +26,10 @@
 
   const validateDbId = (value, label) => {
     if (value.length > 14) {
-      toast(`${label} must be 14 characters or fewer (database column limit).`, "error");
+      toast(
+        `${label} must be 14 characters or fewer (database column limit).`,
+        "error",
+      );
       return false;
     }
     return true;
@@ -37,7 +40,8 @@
   const getExam = () => $("#exam").value || null;
 
   // Markdown + LaTeX rendering
-  const escapeMath = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const escapeMath = (s) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   function protectMath(text) {
     const store = [];
@@ -46,10 +50,18 @@
       return block ? `\n\n${token}\n\n` : token;
     };
     let out = String(text ?? "");
-    out = out.replace(/\\\[([\s\S]*?)\\\]/g, (_, body) => keep(`\\[${body}\\]`, true));
-    out = out.replace(/\$\$([\s\S]*?)\$\$/g, (_, body) => keep(`\\[${body}\\]`, true));
-    out = out.replace(/\\\(([\s\S]*?)\\\)/g, (_, body) => keep(`\\(${body}\\)`));
-    out = out.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, body) => keep(`\\(${body}\\)`));
+    out = out.replace(/\\\[([\s\S]*?)\\\]/g, (_, body) =>
+      keep(`\\[${body}\\]`, true),
+    );
+    out = out.replace(/\$\$([\s\S]*?)\$\$/g, (_, body) =>
+      keep(`\\[${body}\\]`, true),
+    );
+    out = out.replace(/\\\(([\s\S]*?)\\\)/g, (_, body) =>
+      keep(`\\(${body}\\)`),
+    );
+    out = out.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (_, body) =>
+      keep(`\\(${body}\\)`),
+    );
     return { text: out, store };
   }
 
@@ -62,7 +74,8 @@
     UL: "list-disc pl-6 my-3 space-y-1.5 marker:text-indigo-400",
     OL: "list-decimal pl-6 my-3 space-y-1.5 marker:text-indigo-400",
     LI: "leading-7",
-    BLOCKQUOTE: "border-l-2 border-indigo-400/60 pl-4 my-3 text-slate-300 italic",
+    BLOCKQUOTE:
+      "border-l-2 border-indigo-400/60 pl-4 my-3 text-slate-300 italic",
     PRE: "my-4 overflow-x-auto rounded-xl border border-white/10 bg-black/50 p-4 text-xs leading-6 text-cyan-200 [scrollbar-width:thin] [scrollbar-color:rgba(148,163,184,0.22)_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-thumb:hover]:bg-white/30",
     TABLE: "my-4 w-full border-collapse text-left text-xs",
     TH: "border-b border-white/15 px-3 py-2 font-semibold text-slate-200",
@@ -78,7 +91,15 @@
         if (el.parentElement?.tagName === "PRE") {
           el.className = "font-mono";
         } else {
-          el.classList.add("rounded", "bg-white/10", "px-1.5", "py-0.5", "font-mono", "text-[0.85em]", "text-cyan-200");
+          el.classList.add(
+            "rounded",
+            "bg-white/10",
+            "px-1.5",
+            "py-0.5",
+            "font-mono",
+            "text-[0.85em]",
+            "text-cyan-200",
+          );
         }
         return;
       }
@@ -91,10 +112,13 @@
     if (window.marked) {
       const { text: safe, store } = protectMath(text);
       const renderer = new marked.Renderer();
-      renderer.html = (token) => escapeHtml(typeof token === "string" ? token : token?.text);
+      renderer.html = (token) =>
+        escapeHtml(typeof token === "string" ? token : token?.text);
       container.innerHTML = marked
         .parse(safe, { breaks: true, gfm: true, renderer })
-        .replace(/\u0000MATH(\d+)\u0000/g, (_, i) => escapeMath(store[Number(i)] || ""));
+        .replace(/\u0000MATH(\d+)\u0000/g, (_, i) =>
+          escapeMath(store[Number(i)] || ""),
+        );
       styleMarkdown(container);
     } else {
       container.innerHTML = `<div class="whitespace-pre-wrap leading-7 text-slate-200">${escapeHtml(text)}</div>`;
@@ -110,8 +134,13 @@
   }
 
   function scrollToBottom(force = false) {
-    const nearBottom = $("#messages").scrollHeight - $("#messages").scrollTop - $("#messages").clientHeight < 180;
-    if (force || nearBottom) $("#messages").scrollTop = $("#messages").scrollHeight;
+    const nearBottom =
+      $("#messages").scrollHeight -
+        $("#messages").scrollTop -
+        $("#messages").clientHeight <
+      180;
+    if (force || nearBottom)
+      $("#messages").scrollTop = $("#messages").scrollHeight;
   }
 
   function renderWelcome() {
@@ -131,7 +160,7 @@
           ]
             .map(
               (p) =>
-                `<button type="button" data-prompt="${escapeHtml(p)}" class="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-xs text-slate-300 transition hover:border-indigo-400/40 hover:bg-white/[0.07] hover:text-white">${escapeHtml(p)}</button>`
+                `<button type="button" data-prompt="${escapeHtml(p)}" class="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-xs text-slate-300 transition hover:border-indigo-400/40 hover:bg-white/[0.07] hover:text-white">${escapeHtml(p)}</button>`,
             )
             .join("")}
         </div>
@@ -146,7 +175,7 @@
     const images = (msg.images || [])
       .map(
         (url) =>
-          `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg ring-1 ring-white/15"><img src="${escapeHtml(url)}" alt="Attachment" class="h-32 w-32 object-cover transition hover:scale-105" /></a>`
+          `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg ring-1 ring-white/15"><img src="${escapeHtml(url)}" alt="Attachment" class="h-32 w-32 object-cover transition hover:scale-105" /></a>`,
       )
       .join("");
 
@@ -156,7 +185,8 @@
 
     const content = document.createElement("div");
     if (isUser) {
-      content.className = "max-w-[85%] rounded-2xl bg-white/[0.08] px-4 py-3 text-sm text-slate-100 sm:max-w-[75%]";
+      content.className =
+        "max-w-[85%] rounded-2xl bg-white/[0.08] px-4 py-3 text-sm text-slate-100 sm:max-w-[75%]";
       content.innerHTML = `${images ? `<div class="mb-2 flex flex-wrap gap-2">${images}</div>` : ""}<div class="whitespace-pre-wrap leading-7">${escapeHtml(msg.content)}</div>`;
       row.appendChild(content);
     } else {
@@ -186,7 +216,8 @@
 
   function updateInfo() {
     $("#info-messages").textContent = state.messages.length;
-    $("#info-images").textContent = `${state.attachments.length} / ${MAX_IMAGES}`;
+    $("#info-images").textContent =
+      `${state.attachments.length} / ${MAX_IMAGES}`;
     $("#session-badge").textContent = getSessionId() || "—";
     $("#session-badge").title = getSessionId();
   }
@@ -213,7 +244,7 @@
       if (!line) continue;
       if (/^[-*•]\s+/.test(line)) {
         bullets.push(
-          `<li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300"></span><span>${escapeHtml(line.replace(/^[-*•]\s+/, ""))}</span></li>`
+          `<li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300"></span><span>${escapeHtml(line.replace(/^[-*•]\s+/, ""))}</span></li>`,
         );
       } else {
         flushBullets();
@@ -232,7 +263,15 @@
   function flashSummary() {
     const card = $("#summary-card");
     card.classList.add("ring-2", "ring-amber-400/60", "border-amber-400/40");
-    setTimeout(() => card.classList.remove("ring-2", "ring-amber-400/60", "border-amber-400/40"), 2200);
+    setTimeout(
+      () =>
+        card.classList.remove(
+          "ring-2",
+          "ring-amber-400/60",
+          "border-amber-400/40",
+        ),
+      2200,
+    );
   }
 
   function clearSummaryCheck() {
@@ -249,10 +288,15 @@
       state.summaryInitialized = false;
     }
     try {
-      const response = await fetch(`/history/${encodeURIComponent(sid)}/summary`);
-      if (!response.ok) throw new Error(`Summary lookup failed (${response.status})`);
+      const response = await fetch(
+        `/history/${encodeURIComponent(sid)}/summary`,
+      );
+      if (!response.ok)
+        throw new Error(`Summary lookup failed (${response.status})`);
       const summary = await response.json();
-      const key = summary ? `${summary.id}|${summary.updated_at || ""}|${summary.summary}` : "none";
+      const key = summary
+        ? `${summary.id}|${summary.updated_at || ""}|${summary.summary}`
+        : "none";
       const changed = key !== state.lastSummaryKey;
       if (changed) {
         const isUpdate = state.summaryInitialized && key !== "none";
@@ -266,7 +310,10 @@
           toast("New session summary saved to DB", "success");
           flashSummary();
         } else if (manual) {
-          toast(summary ? "Summary loaded from DB" : "No summary available yet", "info");
+          toast(
+            summary ? "Summary loaded from DB" : "No summary available yet",
+            "info",
+          );
         }
       } else if (manual) {
         toast("Summary is up to date", "info");
@@ -311,7 +358,10 @@
         renderSummaryEmpty();
         $("#info-synced").textContent = "—";
         renderMessages();
-        toast(`Loaded ${state.messages.length} message(s) for "${sid}"`, "success");
+        toast(
+          `Loaded ${state.messages.length} message(s) for "${sid}"`,
+          "success",
+        );
       })
       .catch((err) => toast(`Could not load session: ${err.message}`, "error"));
   }
@@ -339,7 +389,9 @@
   const IMAGE_HOST_EXPIRE = 3600; // seconds (1 hour)
 
   const isPrivateHost = (hostname) =>
-    /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1|\[::1\])/i.test(hostname);
+    /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1|\[::1\])/i.test(
+      hostname,
+    );
 
   const readBlobAsDataUrl = (blob) =>
     new Promise((resolve, reject) => {
@@ -352,11 +404,17 @@
   async function uploadImageForPublicUrl(file) {
     const base = (file.name || "image.png").replace(/\.[^.]+$/, "");
     const ext = (file.name || "image.png").match(/\.[^.]+$/)?.[0] || ".png";
-    const uploadFile = base.length >= 2 ? file : new File([file], `img${base}${ext}`, { type: file.type });
+    const uploadFile =
+      base.length >= 2
+        ? file
+        : new File([file], `img${base}${ext}`, { type: file.type });
     const form = new FormData();
     form.append("file", uploadFile);
     form.append("expire", String(IMAGE_HOST_EXPIRE));
-    const response = await fetch(IMAGE_HOST_API, { method: "POST", body: form });
+    const response = await fetch(IMAGE_HOST_API, {
+      method: "POST",
+      body: form,
+    });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const previewUrl = data?.data?.url;
@@ -370,7 +428,9 @@
     // The API returns an HTML preview page; the raw image needs the signed /dl/<token>/... link.
     const reader = await fetch(IMAGE_HOST_READER + previewUrl);
     if (!reader.ok) throw new Error(`Link lookup HTTP ${reader.status}`);
-    const direct = (await reader.text()).match(/https:\/\/tmpfiles\.org\/dl\/[^\s)<>"']+/);
+    const direct = (await reader.text()).match(
+      /https:\/\/tmpfiles\.org\/dl\/[^\s)<>"']+/,
+    );
     if (!direct) throw new Error("Could not resolve direct image link");
     return direct[0];
   }
@@ -378,17 +438,26 @@
   function updateImageHint() {
     const hint = $("#image-hint");
     const hasLocalUrl = state.attachments.some(
-      (a) => a.source === "url" && /^https?:/i.test(a.url) && isPrivateHost(new URL(a.url).hostname)
+      (a) =>
+        a.source === "url" &&
+        /^https?:/i.test(a.url) &&
+        isPrivateHost(new URL(a.url).hostname),
     );
     if (hasLocalUrl) {
-      hint.className = "mx-auto mt-2 max-w-3xl px-2 text-center text-[10px] text-amber-300/90";
-      hint.textContent = "Private/local image URL cannot be fetched by the LLM — use a public URL or inline data URL.";
+      hint.className =
+        "mx-auto mt-2 max-w-3xl px-2 text-center text-[10px] text-amber-300/90";
+      hint.textContent =
+        "Private/local image URL cannot be fetched by the LLM — use a public URL or inline data URL.";
     } else if ($("#inline-image-mode").checked) {
-      hint.className = "mx-auto mt-2 max-w-3xl px-2 text-center text-[10px] text-slate-500";
-      hint.textContent = "Inline data URL mode: images stay in the request only (no external host, nothing saved to disk) · max 10 per message";
+      hint.className =
+        "mx-auto mt-2 max-w-3xl px-2 text-center text-[10px] text-slate-500";
+      hint.textContent =
+        "Inline data URL mode: images stay in the request only (no external host, nothing saved to disk) · max 10 per message";
     } else {
-      hint.className = "mx-auto mt-2 max-w-3xl px-2 text-center text-[10px] text-slate-600";
-      hint.textContent = "Uploaded images get a temporary public URL (tmpfiles.org, 1h expiry); only the URL is sent to the LLM · max 10 per message";
+      hint.className =
+        "mx-auto mt-2 max-w-3xl px-2 text-center text-[10px] text-slate-600";
+      hint.textContent =
+        "Uploaded images get a temporary public URL (tmpfiles.org, 1h expiry); only the URL is sent to the LLM · max 10 per message";
     }
   }
 
@@ -405,7 +474,7 @@
           <button type="button" data-remove-image="${idx}" title="Remove image" class="grid h-5 w-5 place-items-center rounded-full bg-white/10 text-slate-400 transition hover:bg-rose-500 hover:text-white">
             <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
           </button>
-        </div>`
+        </div>`,
       )
       .join("");
     updateImageHint();
@@ -439,7 +508,10 @@
         toast("Public image URL ready (expires in 1h)", "success");
         return;
       } catch (err) {
-        toast(`External upload failed (${err.message}); using inline data URL`, "warn");
+        toast(
+          `External upload failed (${err.message}); using inline data URL`,
+          "warn",
+        );
       }
     }
 
@@ -454,7 +526,10 @@
   async function addImageUrl() {
     const input = $("#image-url-input");
     const url = input.value.trim();
-    if (!/^https?:\/\/\S+$/i.test(url) && !/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(url)) {
+    if (
+      !/^https?:\/\/\S+$/i.test(url) &&
+      !/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(url)
+    ) {
       toast("Enter a valid http(s) image URL.", "warn");
       return;
     }
@@ -464,7 +539,10 @@
     if (/^https?:/i.test(url)) {
       const parsed = new URL(url);
       name = parsed.pathname.split("/").filter(Boolean).pop() || "Image URL";
-      if (parsed.hostname.toLowerCase() === "tmpfiles.org" && !parsed.pathname.startsWith("/dl/")) {
+      if (
+        parsed.hostname.toLowerCase() === "tmpfiles.org" &&
+        !parsed.pathname.startsWith("/dl/")
+      ) {
         try {
           finalUrl = await resolveTmpfilesDirectUrl(url);
           toast("Resolved public image URL", "success");
@@ -478,9 +556,14 @@
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const blob = await response.blob();
           if (!$("#inline-image-mode").checked) {
-            finalUrl = await uploadImageForPublicUrl(new File([blob], name, { type: blob.type }));
+            finalUrl = await uploadImageForPublicUrl(
+              new File([blob], name, { type: blob.type }),
+            );
             source = "url";
-            toast("Local image uploaded to a public URL (expires in 1h)", "success");
+            toast(
+              "Local image uploaded to a public URL (expires in 1h)",
+              "success",
+            );
           } else {
             finalUrl = await readBlobAsDataUrl(blob);
             source = "inline";
@@ -512,7 +595,8 @@
       body: JSON.stringify(payload),
       signal: state.abortController.signal,
     });
-    if (!response.body) throw new Error("Streaming is not supported by this browser.");
+    if (!response.body)
+      throw new Error("Streaming is not supported by this browser.");
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -529,7 +613,11 @@
       while (true) {
         const match = /\r?\ndata: /.exec(buffer);
         if (!match) break;
-        const header = buffer.startsWith("data: ") ? 6 : buffer.startsWith("data:") ? 5 : 0;
+        const header = buffer.startsWith("data: ")
+          ? 6
+          : buffer.startsWith("data:")
+            ? 5
+            : 0;
         const payload = buffer
           .slice(header, match.index)
           .replace(/\r$/, "")
@@ -569,7 +657,11 @@
       toast("Set a session ID first.", "warn");
       return;
     }
-    if (!validateDbId(sid, "Session ID") || !validateDbId(getUserId(), "User ID")) return;
+    if (
+      !validateDbId(sid, "Session ID") ||
+      !validateDbId(getUserId(), "User ID")
+    )
+      return;
     clearSummaryCheck();
 
     const content = text || "Please analyze the attached image(s).";
@@ -598,7 +690,7 @@
       renderRich(contentEl, assistantMsg.content);
       contentEl.insertAdjacentHTML(
         "beforeend",
-        '<span class="ml-1 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-indigo-400 align-middle"></span>'
+        '<span class="ml-1 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-indigo-400 align-middle"></span>',
       );
       scrollToBottom();
     };
@@ -617,9 +709,10 @@
         (token) => {
           assistantMsg.content += token;
           renderStreaming();
-        }
+        },
       );
-      if (!assistantMsg.content.trim()) assistantMsg.content = "(No output received.)";
+      if (!assistantMsg.content.trim())
+        assistantMsg.content = "(No output received.)";
       renderStreaming(true);
       bubble.replaceWith(buildMessageNode(assistantMsg));
       scrollToBottom();
@@ -637,7 +730,12 @@
         }
         toast("Generation stopped", "warn");
       } else {
-        bubble.replaceWith(buildMessageNode({ role: "assistant", content: `**Error:** ${err.message}` }));
+        bubble.replaceWith(
+          buildMessageNode({
+            role: "assistant",
+            content: `**Error:** ${err.message}`,
+          }),
+        );
         toast(`Chat failed: ${err.message}`, "error");
       }
       updateInfo();
@@ -683,7 +781,9 @@
     state.messages = [];
     renderMessages();
   });
-  $("#upload-image-btn").addEventListener("click", () => $("#image-file").click());
+  $("#upload-image-btn").addEventListener("click", () =>
+    $("#image-file").click(),
+  );
   $("#image-file").addEventListener("change", (event) => {
     handleImageFile(event.target.files?.[0]);
     event.target.value = "";

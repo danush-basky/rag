@@ -1,5 +1,14 @@
 (() => {
-  const { $, $$, escapeHtml, toast, request, formatTime, formatBytes, initShell } = window.UI;
+  const {
+    $,
+    $$,
+    escapeHtml,
+    toast,
+    request,
+    formatTime,
+    formatBytes,
+    initShell,
+  } = window.UI;
   initShell("documents");
 
   const state = {
@@ -35,18 +44,24 @@
   function renderStats() {
     const jobs = state.jobs;
     const completed = jobs.filter((j) => j.status === "completed");
-    const active = jobs.filter((j) => j.status === "queued" || j.status === "running");
+    const active = jobs.filter(
+      (j) => j.status === "queued" || j.status === "running",
+    );
     const failed = jobs.filter((j) => j.status === "failed");
     $("#stat-total").textContent = jobs.length;
-    $("#stat-total-sub").textContent = `${jobs.filter((j) => j.operation === "upload").length} uploads · ${jobs.filter((j) => j.operation === "delete").length} deletes`;
+    $("#stat-total-sub").textContent =
+      `${jobs.filter((j) => j.operation === "upload").length} uploads · ${jobs.filter((j) => j.operation === "delete").length} deletes`;
     $("#stat-completed").textContent = completed.length;
-    $("#stat-chunks").textContent = `${completed.reduce((sum, j) => sum + (j.chunks_processed || 0), 0)} chunks processed`;
+    $("#stat-chunks").textContent =
+      `${completed.reduce((sum, j) => sum + (j.chunks_processed || 0), 0)} chunks processed`;
     $("#stat-active").textContent = active.length;
     $("#stat-failed").textContent = failed.length;
   }
 
   function renderSuggestions() {
-    const names = [...new Set(state.jobs.map((j) => j.filename).filter(Boolean))].slice(0, 8);
+    const names = [
+      ...new Set(state.jobs.map((j) => j.filename).filter(Boolean)),
+    ].slice(0, 8);
     $("#known-filenames").innerHTML = names
       .map((name) => `<option value="${escapeHtml(name)}"></option>`)
       .join("");
@@ -62,7 +77,12 @@
       } else if (state.filter === "failed") {
         if (job.status !== "failed") return false;
       }
-      if (q && !`${job.filename} ${job.message || ""} ${job.error || ""}`.toLowerCase().includes(q)) {
+      if (
+        q &&
+        !`${job.filename} ${job.message || ""} ${job.error || ""}`
+          .toLowerCase()
+          .includes(q)
+      ) {
         return false;
       }
       return true;
@@ -78,7 +98,10 @@
       .map((job) => {
         const meta = job.metadata
           ? Object.entries(job.metadata)
-              .map(([k, v]) => `<span class="ml-1 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400">${escapeHtml(k)}: ${escapeHtml(v)}</span>`)
+              .map(
+                ([k, v]) =>
+                  `<span class="ml-1 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400">${escapeHtml(k)}: ${escapeHtml(v)}</span>`,
+              )
               .join("")
           : "";
         const detail = job.error
@@ -120,10 +143,14 @@
       const jobs = await (await request("/documents/jobs?limit=100")).json();
       jobs.forEach((job) => {
         const previous = state.knownStatuses.get(job.job_id);
-        if (previous && previous !== job.status && ["completed", "failed"].includes(job.status)) {
+        if (
+          previous &&
+          previous !== job.status &&
+          ["completed", "failed"].includes(job.status)
+        ) {
           toast(
             `${job.operation} · ${job.filename} · ${job.status}`,
-            job.status === "completed" ? "success" : "error"
+            job.status === "completed" ? "success" : "error",
           );
         }
         state.knownStatuses.set(job.job_id, job.status);
@@ -142,7 +169,8 @@
     clearTimeout(pollTimer);
     pollTimer = null;
     const active = state.jobs.some(
-      (j) => watchedJobs.has(j.job_id) && ["queued", "running"].includes(j.status)
+      (j) =>
+        watchedJobs.has(j.job_id) && ["queued", "running"].includes(j.status),
     );
     if (!active) {
       watchedJobs.clear();
@@ -190,7 +218,11 @@
   // Dropzone events
   const dropzone = $("#dropzone");
   dropzone.addEventListener("click", (event) => {
-    if (event.target.closest("#clear-file") || event.target.closest("#pdf-file")) return;
+    if (
+      event.target.closest("#clear-file") ||
+      event.target.closest("#pdf-file")
+    )
+      return;
     $("#pdf-file").click();
   });
   dropzone.addEventListener("dragover", (event) => {
@@ -206,7 +238,9 @@
     const file = event.dataTransfer?.files?.[0];
     if (file) setFile(file);
   });
-  $("#pdf-file").addEventListener("change", (event) => setFile(event.target.files?.[0]));
+  $("#pdf-file").addEventListener("change", (event) =>
+    setFile(event.target.files?.[0]),
+  );
   $("#clear-file").addEventListener("click", (event) => {
     event.stopPropagation();
     setFile(null);
@@ -234,7 +268,9 @@
     const btn = $("#upload-btn");
     btn.disabled = true;
     try {
-      const job = await (await request("/documents/upload", { method: "POST", body: form })).json();
+      const job = await (
+        await request("/documents/upload", { method: "POST", body: form })
+      ).json();
       toast(`Upload queued for ${job.filename}`, "info");
       state.knownStatuses.set(job.job_id, job.status);
       watchedJobs.add(job.job_id);
@@ -264,7 +300,9 @@
     btn.disabled = true;
     try {
       const job = await (
-        await request(`/documents/${encodeURIComponent(filename)}`, { method: "DELETE" })
+        await request(`/documents/${encodeURIComponent(filename)}`, {
+          method: "DELETE",
+        })
       ).json();
       toast(`Delete queued for ${job.filename}`, "info");
       state.knownStatuses.set(job.job_id, job.status);
