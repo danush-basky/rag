@@ -142,6 +142,6 @@ class Settings(BaseSettings):
             os.environ["LANGFUSE_TRACING"] = "true"
 
 
-@lru_cache()
+@lru_cache
 def get_settings() -> Settings:
     return Settings()

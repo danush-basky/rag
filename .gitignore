@@ -1,5 +1,6 @@
 .venv
 .qwen
+.ruff_cache
 .env
 logs
 .devcontainer

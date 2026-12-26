@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from liteparse import LiteParse
 
@@ -45,7 +46,7 @@ def main():
     print("\n--- 📊 Parser Diagnostics ---")
     print(f"Total raw characters : {raw_len:,}")
     print(f"Total raw lines      : {raw_lines:,}")
-    print(f"Sample (first 300 chars):\n{repr(markdown_content[:300])}\n")
+    print(f"Sample (first 300 chars):\n{markdown_content[:300]!r}\n")
 
     # Run Text Splitter
     splitter = RecursiveCharacterTextSplitter(
