@@ -10,7 +10,7 @@ STRICT USAGE GATE:
 - Numerical problems with given values (e.g., 'Find the area between y^2 = 4ax and x^2 = 4ay', 'A block of mass 5kg...').
 - Step-by-step mathematical calculations, integration evaluations, or algebraic simplification.
 - Any Multiple Choice Questions (MCQs), whether numerical or theoretical.
-- Solve all problem-based questions directly from core first principles without calling this tool.
+- Solve all problem-based questions directly from core first principles without calling this tool, and output them in the compact card format (`## Concept`, `## Formula`, `## Steps`, `## Answer`, `## Note`).
 
 Returns:
     Authoritative textbook excerpts, definitions, and theory tagged in XML format.
